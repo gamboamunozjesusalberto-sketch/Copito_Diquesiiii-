@@ -37,8 +37,7 @@ function Carta() {
   }, [final])
 
   const continuar = () => {
-    m.prepararVoz() // esta parte es su voz: la música baja y suena su voz encima
-    m.atenuar()
+    m.reproducirVoz() // su voz empieza con este toque (así suena también en iPhone)
     setFinal(true)
   }
 

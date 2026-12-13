@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Pause, Play } from 'lucide-react'
 import { cierre } from '../data/carta'
@@ -12,8 +11,9 @@ function ControlVoz({ delay }) {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay, duration: 1.2 }}
-      className="mt-10 flex w-56 items-center gap-3"
+      className="mt-10 flex flex-col items-center gap-2"
     >
+      <div className="flex w-56 items-center gap-3">
       <button
         onClick={() => (m.vozSonando ? m.pausarVoz() : m.reproducirVoz())}
         className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-oro/50 text-oro transition hover:bg-oro/10"
@@ -24,22 +24,17 @@ function ControlVoz({ delay }) {
       <span className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/10">
         <span className="block h-full origin-left bg-oro/80" style={{ transform: `scaleX(${m.vozProgreso})` }} />
       </span>
+      </div>
+      {!m.vozSonando && m.vozProgreso === 0 && (
+        <p className="font-sans text-xs text-oro/70">Toca play para escuchar</p>
+      )}
     </motion.div>
   )
 }
 
 export default function PantallaFinal({ onVolver }) {
-  const m = useMusica()
   const memes = cierre.memesFinales ?? []
   const despuesTexto = 1.4 + cierre.final.length * 2.2 + 0.8
-
-  // Su voz empieza sola cuando terminan de aparecer las frases
-  const reproducirVoz = m?.reproducirVoz
-  useEffect(() => {
-    if (!reproducirVoz) return
-    const t = setTimeout(() => reproducirVoz(), despuesTexto * 1000)
-    return () => clearTimeout(t)
-  }, [reproducirVoz, despuesTexto])
   return (
     <motion.div
       className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto bg-black px-8 py-16 text-center"
@@ -67,7 +62,7 @@ export default function PantallaFinal({ onVolver }) {
         </motion.p>
       ))}
 
-      <ControlVoz delay={despuesTexto - 0.6} />
+      <ControlVoz delay={1.4} />
 
       {memes.length > 0 && (
         <div className="mt-14 flex items-start justify-center gap-5 sm:gap-8">

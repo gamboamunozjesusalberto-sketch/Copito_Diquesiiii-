@@ -49,12 +49,9 @@ export const VOLUMEN_INICIAL = 0.5
 /**
  * VOZ DE JESÚS
  * ------------
- * Suena en la pantalla final ("Esta parte no está escrita..."), cuando terminan de aparecer las frases.
- * La música de fondo NO se apaga: baja suavemente para acompañar la voz y vuelve cuando la voz termina.
- * Todos los audios (Silence, el fragmento y la voz) están nivelados a la misma sonoridad (-16 LUFS),
- * para que ninguno suene de golpe más fuerte o más bajito que otro.
+ * Suena en la pantalla final ("Esta parte no está escrita...") desde que ella toca "Continuar...".
+ * El archivo ya trae "Silence" bajita mezclada debajo de la voz, así que la música de la web
+ * se apaga suavemente mientras tanto y vuelve cuando la voz termina.
+ * Todos los audios están nivelados a la misma sonoridad (-16 LUFS) para que suenen parejos.
  */
 export const VOZ = { titulo: 'Mi voz', archivo: 'musica/voz.mp3' }
-
-/** Volumen de la música mientras suena la voz (0 a 1, respecto al volumen normal). 0 = silencio total. */
-export const MUSICA_BAJO_LA_VOZ = 0.18
