@@ -37,7 +37,8 @@ function Carta() {
   }, [final])
 
   const continuar = () => {
-    m.pausar() // silencio: esta parte es su voz
+    m.prepararVoz() // esta parte es su voz: la música baja y suena su voz encima
+    m.atenuar()
     setFinal(true)
   }
 
@@ -64,7 +65,12 @@ function Carta() {
         <Cierre onContinuar={continuar} />
       </motion.main>
       <Reproductor />
-      <AnimatePresence>{final && <PantallaFinal onVolver={() => setFinal(false)} />}</AnimatePresence>
+      <AnimatePresence>{final && <PantallaFinal
+            onVolver={() => {
+              m.detenerVoz()
+              setFinal(false)
+            }}
+          />}</AnimatePresence>
     </>
   )
 }

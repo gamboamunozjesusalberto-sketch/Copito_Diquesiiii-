@@ -45,3 +45,16 @@ export const MUSICA_AL_ABRIR = true
 
 /** Volumen inicial (0 a 1) */
 export const VOLUMEN_INICIAL = 0.5
+
+/**
+ * VOZ DE JESÚS
+ * ------------
+ * Suena en la pantalla final ("Esta parte no está escrita..."), cuando terminan de aparecer las frases.
+ * La música de fondo NO se apaga: baja suavemente para acompañar la voz y vuelve cuando la voz termina.
+ * Todos los audios (Silence, el fragmento y la voz) están nivelados a la misma sonoridad (-16 LUFS),
+ * para que ninguno suene de golpe más fuerte o más bajito que otro.
+ */
+export const VOZ = { titulo: 'Mi voz', archivo: 'musica/voz.mp3' }
+
+/** Volumen de la música mientras suena la voz (0 a 1, respecto al volumen normal). 0 = silencio total. */
+export const MUSICA_BAJO_LA_VOZ = 0.18

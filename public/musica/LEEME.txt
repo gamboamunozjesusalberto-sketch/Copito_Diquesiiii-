@@ -1,3 +1,5 @@
 silence.mp3  -> música de fondo de toda la carta (empieza al tocar "Abrir comunicación")
 mostaza.mp3  -> el fragmento del «granito de mostaza» (solo suena si ella toca su botón)
+voz.mp3      -> la voz de Jesús, en la pantalla final; la música baja mientras suena y luego vuelve
+Los tres están nivelados a la misma sonoridad (-16 LUFS) para que suenen parejos.
 Los nombres se configuran en src/config.js
