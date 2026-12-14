@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { CANCIONES, CANCION_PRINCIPAL, VOLUMEN_INICIAL } from '../config'
+import { CANCIONES, CANCION_PRINCIPAL, VOLUMEN_INICIAL, VOZ, VOLUMEN_VOZ_INICIAL, MUSICA_BAJO_LA_VOZ } from '../config'
 
 const MusicaContext = createContext(null)
 
@@ -20,6 +20,13 @@ export function MusicaProvider({ children }) {
   const [progreso, setProgreso] = useState(0)
   const volumenRef = useRef(VOLUMEN_INICIAL)
   const reproducirRef = useRef(null)
+  // Voz: un segundo <audio> que suena a la vez que la música
+  const vozRef = useRef(null)
+  const factorRef = useRef(1) // la música baja un poco mientras suena la voz
+  const [vozSonando, setVozSonando] = useState(false)
+  const [vozProgreso, setVozProgreso] = useState(0)
+  const [vozVolumen, setVozVolumenState] = useState(VOLUMEN_VOZ_INICIAL)
+  const objetivo = () => volumenRef.current * factorRef.current
 
   const setActualId = (id) => {
     actualRef.current = id
@@ -45,7 +52,36 @@ export function MusicaProvider({ children }) {
     audio.addEventListener('ended', onEnded)
     const onTime = () => setProgreso(audio.duration ? audio.currentTime / audio.duration : 0)
     audio.addEventListener('timeupdate', onTime)
+
+    let voz = null
+    const onVozPlay = () => setVozSonando(true)
+    const onVozPause = () => setVozSonando(false)
+    const onVozTime = () => voz.duration && setVozProgreso(voz.currentTime / voz.duration)
+    const onVozEnded = () => {
+      setVozSonando(false)
+      setVozProgreso(0)
+      voz.currentTime = 0
+      factorRef.current = 1
+      if (!audio.paused) audio.volume = volumenRef.current
+    }
+    if (VOZ) {
+      voz = new Audio(VOZ.archivo)
+      voz.preload = 'metadata'
+      voz.volume = VOLUMEN_VOZ_INICIAL
+      vozRef.current = voz
+      voz.addEventListener('play', onVozPlay)
+      voz.addEventListener('pause', onVozPause)
+      voz.addEventListener('timeupdate', onVozTime)
+      voz.addEventListener('ended', onVozEnded)
+    }
     return () => {
+      if (voz) {
+        voz.pause()
+        voz.removeEventListener('play', onVozPlay)
+        voz.removeEventListener('pause', onVozPause)
+        voz.removeEventListener('timeupdate', onVozTime)
+        voz.removeEventListener('ended', onVozEnded)
+      }
       audio.removeEventListener('timeupdate', onTime)
       audio.pause()
       audio.removeEventListener('play', onPlay)
@@ -92,7 +128,7 @@ export function MusicaProvider({ children }) {
         audio.volume = 0
         await audio.play()
         setFaltantes((f) => ({ ...f, [id]: false }))
-        await fade(volumenRef.current, 900)
+        await fade(objetivo(), 900)
         return true
       } catch {
         setFaltantes((f) => ({ ...f, [id]: true }))
@@ -109,7 +145,7 @@ export function MusicaProvider({ children }) {
     if (!audio || audio.paused) return
     await fade(0, 450)
     audio.pause()
-    audio.volume = volumenRef.current
+    audio.volume = objetivo()
   }, [fade])
 
   const alternar = useCallback(() => (sonando ? pausar() : reproducir()), [sonando, pausar, reproducir])
@@ -118,12 +154,62 @@ export function MusicaProvider({ children }) {
     volumenRef.current = v
     setVolumenState(v)
     clearInterval(fadeRef.current)
-    if (audioRef.current) audioRef.current.volume = v
+    if (audioRef.current) audioRef.current.volume = Math.min(1, v * factorRef.current)
+  }, [])
+
+  /** Su voz: suena encima de la música. Llamar dentro de un toque de ella. */
+  const reproducirVoz = useCallback(() => {
+    const voz = vozRef.current
+    if (!voz) return Promise.resolve(false)
+    factorRef.current = MUSICA_BAJO_LA_VOZ
+    const audio = audioRef.current
+    if (audio && !audio.paused) fade(objetivo(), 1200)
+    return voz.play().then(
+      () => true,
+      () => {
+        factorRef.current = 1
+        return false
+      },
+    )
+  }, [fade])
+
+  const pausarVoz = useCallback(() => {
+    vozRef.current?.pause()
+    factorRef.current = 1
+    const audio = audioRef.current
+    if (audio && !audio.paused) fade(objetivo(), 1200)
+  }, [fade])
+
+  const alternarVoz = useCallback(() => (vozRef.current && !vozRef.current.paused ? pausarVoz() : reproducirVoz()), [pausarVoz, reproducirVoz])
+
+  const setVozVolumen = useCallback((v) => {
+    setVozVolumenState(v)
+    if (vozRef.current) vozRef.current.volume = v
   }, [])
 
   const valor = useMemo(
-    () => ({ canciones: CANCIONES, principal: CANCION_PRINCIPAL, actual, sonando, volumen, faltantes, progreso, reproducir, pausar, alternar, setVolumen }),
-    [actual, sonando, volumen, faltantes, progreso, reproducir, pausar, alternar, setVolumen],
+    () => ({
+      canciones: CANCIONES,
+      principal: CANCION_PRINCIPAL,
+      actual,
+      sonando,
+      volumen,
+      faltantes,
+      progreso,
+      reproducir,
+      pausar,
+      alternar,
+      setVolumen,
+      voz: VOZ,
+      vozSonando,
+      vozProgreso,
+      vozVolumen,
+      reproducirVoz,
+      pausarVoz,
+      alternarVoz,
+      setVozVolumen,
+    }),
+    [actual, sonando, volumen, faltantes, progreso, reproducir, pausar, alternar, setVolumen, vozSonando, vozProgreso, vozVolumen, reproducirVoz, pausarVoz, alternarVoz, setVozVolumen],
   )
 
   return <MusicaContext.Provider value={valor}>{children}</MusicaContext.Provider>

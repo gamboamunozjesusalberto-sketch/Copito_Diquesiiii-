@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Music2, Pause, Play, Volume1, Volume2, VolumeX, ChevronDown } from 'lucide-react'
+import { Mic, Music2, Pause, Play, Volume1, Volume2, VolumeX, ChevronDown } from 'lucide-react'
 import { useMusica } from '../hooks/useMusica'
 
 function Ecualizador({ activo }) {
@@ -71,9 +71,36 @@ export default function Reproductor() {
                 value={volumen}
                 onChange={(e) => m.setVolumen(parseFloat(e.target.value))}
                 className="volumen flex-1"
-                aria-label="Volumen"
+                aria-label="Volumen de la música"
               />
             </div>
+            {m.voz && (
+              <div className="mt-4 border-t border-oro/15 pt-3">
+                <button
+                  onClick={m.alternarVoz}
+                  className={`flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm transition ${
+                    m.vozSonando ? 'bg-burdeos/50 text-tinta' : 'text-tinta/70 hover:bg-white/5'
+                  }`}
+                >
+                  {m.vozSonando ? <Pause size={14} /> : <Play size={14} />}
+                  <span className="flex-1 truncate">{m.voz.titulo}</span>
+                  <span className="text-[0.65rem] text-oro/60">suena junto a la música</span>
+                </button>
+                <div className="mt-2 flex items-center gap-3">
+                  <Mic size={16} className="text-tinta/70" />
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={m.vozVolumen}
+                    onChange={(e) => m.setVozVolumen(parseFloat(e.target.value))}
+                    className="volumen flex-1"
+                    aria-label="Volumen de la voz"
+                  />
+                </div>
+              </div>
+            )}
             {actual && faltantes[actual.id] && (
               <p className="mt-3 text-xs leading-relaxed text-rosa/80">
                 Este audio todavía no está en la carpeta <code>public/musica</code>.

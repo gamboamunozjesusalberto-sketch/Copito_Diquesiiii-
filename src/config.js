@@ -35,7 +35,6 @@ export const REFERENCIA = { dias: 97, horas: 23, minutos: 30, segundos: 0 }
 export const CANCIONES = [
   { id: 'fondo', titulo: 'Silence (instrumental)', artista: '', archivo: 'musica/silence.mp3', repetir: true },
   { id: 'mostaza', titulo: 'Si tuviera fe (fragmento)', artista: '', archivo: 'musica/mostaza.mp3' },
-  { id: 'voz', titulo: 'Mi voz 🎙️', artista: '', archivo: 'musica/voz.mp3' },
 ]
 
 /** La canción que suena por defecto en toda la web */
@@ -48,11 +47,17 @@ export const MUSICA_AL_ABRIR = true
 export const VOLUMEN_INICIAL = 0.85
 
 /**
- * VOZ DE JESÚS (id: 'voz' en CANCIONES)
+ * VOZ DE JESÚS
  * ------------
- * Está en la lista del reproductor (con su volumen, como las demás) y empieza sola en la pantalla
- * final ("Esta parte no está escrita...") cuando ella toca "Continuar...".
- * El archivo ya trae "Silence" bajita mezclada debajo de la voz. Al terminar, vuelve Silence.
+ * Suena ENCIMA de la canción que esté sonando (Silence o el fragmento): se escuchan las dos a la vez.
+ * Tiene su propio play y su propio volumen en el reproductor ("Mi voz"), aparte del volumen de la música.
+ * Empieza sola en la pantalla final ("Esta parte no está escrita...") cuando ella toca "Continuar...".
  * Todos los audios están nivelados a la misma sonoridad (-16 LUFS) para que suenen parejos.
  */
-export const VOZ_ID = 'voz'
+export const VOZ = { titulo: 'Mi voz 🎙️', archivo: 'musica/voz.mp3' }
+
+/** Volumen inicial de la voz (0 a 1) */
+export const VOLUMEN_VOZ_INICIAL = 1
+
+/** Mientras suena la voz, la música baja a esta parte de su volumen (1 = no baja). En iPhone no aplica. */
+export const MUSICA_BAJO_LA_VOZ = 0.45
