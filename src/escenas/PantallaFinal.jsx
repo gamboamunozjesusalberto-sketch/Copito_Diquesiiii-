@@ -5,7 +5,9 @@ import { useMusica } from '../hooks/useMusica'
 
 function ControlVoz({ delay }) {
   const m = useMusica()
-  if (!m?.hayVoz) return null
+  if (!m) return null
+  const activa = m.actual?.id === 'voz' && m.sonando
+  const progreso = m.actual?.id === 'voz' ? m.progreso : 0
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -15,18 +17,18 @@ function ControlVoz({ delay }) {
     >
       <div className="flex w-56 items-center gap-3">
       <button
-        onClick={() => (m.vozSonando ? m.pausarVoz() : m.reproducirVoz())}
+        onClick={() => (activa ? m.pausar() : m.reproducir('voz'))}
         className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-oro/50 text-oro transition hover:bg-oro/10"
-        aria-label={m.vozSonando ? 'Pausar su voz' : 'Escuchar su voz'}
+        aria-label={activa ? 'Pausar su voz' : 'Escuchar su voz'}
       >
-        {m.vozSonando ? <Pause size={16} /> : <Play size={16} className="translate-x-[1px]" />}
+        {activa ? <Pause size={16} /> : <Play size={16} className="translate-x-[1px]" />}
       </button>
       <span className="h-[2px] flex-1 overflow-hidden rounded-full bg-white/10">
-        <span className="block h-full origin-left bg-oro/80" style={{ transform: `scaleX(${m.vozProgreso})` }} />
+        <span className="block h-full origin-left bg-oro/80" style={{ transform: `scaleX(${progreso})` }} />
       </span>
       </div>
-      {!m.vozSonando && m.vozProgreso === 0 && (
-        <p className="font-sans text-xs text-oro/70">Toca play para escuchar</p>
+      {!activa && (
+        <p className="font-sans text-xs text-oro/70">Toca play para escuchar · el volumen está en el reproductor</p>
       )}
     </motion.div>
   )

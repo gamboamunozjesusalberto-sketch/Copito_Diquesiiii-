@@ -25,7 +25,7 @@ export default function Reproductor() {
   const IconoVol = volumen === 0 ? VolumeX : volumen < 0.5 ? Volume1 : Volume2
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 sm:bottom-6 sm:right-6" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+    <div className="fixed bottom-4 right-4 z-[60] sm:bottom-6 sm:right-6" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
       <AnimatePresence>
         {abierto && (
           <motion.div

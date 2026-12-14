@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { CANCIONES, CANCION_PRINCIPAL, VOLUMEN_INICIAL, VOZ } from '../config'
+import { CANCIONES, CANCION_PRINCIPAL, VOLUMEN_INICIAL } from '../config'
 
 const MusicaContext = createContext(null)
 
@@ -17,12 +17,9 @@ export function MusicaProvider({ children }) {
   const [sonando, setSonando] = useState(false)
   const [volumen, setVolumenState] = useState(VOLUMEN_INICIAL)
   const [faltantes, setFaltantes] = useState({})
+  const [progreso, setProgreso] = useState(0)
   const volumenRef = useRef(VOLUMEN_INICIAL)
   const reproducirRef = useRef(null)
-  const vozRef = useRef(null)
-  const musicaAntesDeVoz = useRef(false)
-  const [vozSonando, setVozSonando] = useState(false)
-  const [vozProgreso, setVozProgreso] = useState(0)
 
   const setActualId = (id) => {
     actualRef.current = id
@@ -46,35 +43,10 @@ export function MusicaProvider({ children }) {
     audio.addEventListener('play', onPlay)
     audio.addEventListener('pause', onPause)
     audio.addEventListener('ended', onEnded)
-
-    // Voz de Jesús: un <audio> aparte, simple (ya trae la música de fondo suave mezclada)
-    let voz = null
-    const onVozPlay = () => setVozSonando(true)
-    const onVozPause = () => setVozSonando(false)
-    const onVozTime = () => voz.duration && setVozProgreso(voz.currentTime / voz.duration)
-    const onVozEnded = () => {
-      setVozSonando(false)
-      setVozProgreso(1)
-      // Al terminar su voz, vuelve la música de fondo
-      if (musicaAntesDeVoz.current && CANCION_PRINCIPAL) reproducirRef.current?.(CANCION_PRINCIPAL)
-    }
-    if (VOZ) {
-      voz = new Audio(VOZ.archivo)
-      voz.preload = 'auto'
-      vozRef.current = voz
-      voz.addEventListener('play', onVozPlay)
-      voz.addEventListener('pause', onVozPause)
-      voz.addEventListener('timeupdate', onVozTime)
-      voz.addEventListener('ended', onVozEnded)
-    }
+    const onTime = () => setProgreso(audio.duration ? audio.currentTime / audio.duration : 0)
+    audio.addEventListener('timeupdate', onTime)
     return () => {
-      if (voz) {
-        voz.pause()
-        voz.removeEventListener('play', onVozPlay)
-        voz.removeEventListener('pause', onVozPause)
-        voz.removeEventListener('timeupdate', onVozTime)
-        voz.removeEventListener('ended', onVozEnded)
-      }
+      audio.removeEventListener('timeupdate', onTime)
       audio.pause()
       audio.removeEventListener('play', onPlay)
       audio.removeEventListener('pause', onPause)
@@ -149,63 +121,9 @@ export function MusicaProvider({ children }) {
     if (audioRef.current) audioRef.current.volume = v
   }, [])
 
-  /**
-   * Empieza su voz. Llamar DENTRO del toque de ella (botón "Continuar..." o el play de la voz):
-   * los celulares (sobre todo iPhone) solo dejan sonar audio que empieza con un toque.
-   * La música de la web se apaga suavemente porque la voz ya trae Silence bajita mezclada.
-   */
-  const reproducirVoz = useCallback(() => {
-    const voz = vozRef.current
-    if (!voz) return Promise.resolve(false)
-    const audio = audioRef.current
-    if (audio && !audio.paused) {
-      musicaAntesDeVoz.current = true
-      pausar()
-    } else if (audio && audio.paused && !musicaAntesDeVoz.current) {
-      musicaAntesDeVoz.current = false
-    }
-    if (voz.ended) voz.currentTime = 0
-    voz.volume = 1
-    return voz.play().then(
-      () => true,
-      () => false,
-    )
-  }, [pausar])
-
-  const pausarVoz = useCallback(() => vozRef.current?.pause(), [])
-
-  /** Para la voz, la regresa al inicio y devuelve la música (al salir de la pantalla final). */
-  const detenerVoz = useCallback(() => {
-    const voz = vozRef.current
-    if (voz) {
-      voz.pause()
-      voz.currentTime = 0
-    }
-    setVozProgreso(0)
-    if (musicaAntesDeVoz.current && CANCION_PRINCIPAL) reproducirRef.current?.(CANCION_PRINCIPAL)
-    musicaAntesDeVoz.current = false
-  }, [])
-
   const valor = useMemo(
-    () => ({
-      canciones: CANCIONES,
-      principal: CANCION_PRINCIPAL,
-      actual,
-      sonando,
-      volumen,
-      faltantes,
-      reproducir,
-      pausar,
-      alternar,
-      setVolumen,
-      hayVoz: !!VOZ,
-      vozSonando,
-      vozProgreso,
-      reproducirVoz,
-      pausarVoz,
-      detenerVoz,
-    }),
-    [actual, sonando, volumen, faltantes, reproducir, pausar, alternar, setVolumen, vozSonando, vozProgreso, reproducirVoz, pausarVoz, detenerVoz],
+    () => ({ canciones: CANCIONES, principal: CANCION_PRINCIPAL, actual, sonando, volumen, faltantes, progreso, reproducir, pausar, alternar, setVolumen }),
+    [actual, sonando, volumen, faltantes, progreso, reproducir, pausar, alternar, setVolumen],
   )
 
   return <MusicaContext.Provider value={valor}>{children}</MusicaContext.Provider>

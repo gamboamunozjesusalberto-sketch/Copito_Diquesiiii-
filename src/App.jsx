@@ -37,7 +37,7 @@ function Carta() {
   }, [final])
 
   const continuar = () => {
-    m.reproducirVoz() // su voz empieza con este toque (así suena también en iPhone)
+    m.reproducir('voz') // su voz empieza con este toque (así suena también en iPhone)
     setFinal(true)
   }
 
@@ -66,7 +66,7 @@ function Carta() {
       <Reproductor />
       <AnimatePresence>{final && <PantallaFinal
             onVolver={() => {
-              m.detenerVoz()
+              if (m.actual?.id === 'voz') m.reproducir(m.principal)
               setFinal(false)
             }}
           />}</AnimatePresence>

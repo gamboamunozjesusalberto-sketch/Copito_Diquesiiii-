@@ -35,6 +35,7 @@ export const REFERENCIA = { dias: 97, horas: 23, minutos: 30, segundos: 0 }
 export const CANCIONES = [
   { id: 'fondo', titulo: 'Silence (instrumental)', artista: '', archivo: 'musica/silence.mp3', repetir: true },
   { id: 'mostaza', titulo: 'Si tuviera fe (fragmento)', artista: '', archivo: 'musica/mostaza.mp3' },
+  { id: 'voz', titulo: 'Mi voz 🎙️', artista: '', archivo: 'musica/voz.mp3' },
 ]
 
 /** La canción que suena por defecto en toda la web */
@@ -44,14 +45,14 @@ export const CANCION_PRINCIPAL = 'fondo'
 export const MUSICA_AL_ABRIR = true
 
 /** Volumen inicial (0 a 1) */
-export const VOLUMEN_INICIAL = 0.5
+export const VOLUMEN_INICIAL = 0.85
 
 /**
- * VOZ DE JESÚS
+ * VOZ DE JESÚS (id: 'voz' en CANCIONES)
  * ------------
- * Suena en la pantalla final ("Esta parte no está escrita...") desde que ella toca "Continuar...".
- * El archivo ya trae "Silence" bajita mezclada debajo de la voz, así que la música de la web
- * se apaga suavemente mientras tanto y vuelve cuando la voz termina.
+ * Está en la lista del reproductor (con su volumen, como las demás) y empieza sola en la pantalla
+ * final ("Esta parte no está escrita...") cuando ella toca "Continuar...".
+ * El archivo ya trae "Silence" bajita mezclada debajo de la voz. Al terminar, vuelve Silence.
  * Todos los audios están nivelados a la misma sonoridad (-16 LUFS) para que suenen parejos.
  */
-export const VOZ = { titulo: 'Mi voz', archivo: 'musica/voz.mp3' }
+export const VOZ_ID = 'voz'
